@@ -18,7 +18,9 @@ export const GET = handler("suites.list", async () => {
   const suites = await q(
     `SELECT s.*,
        (SELECT COUNT(*)::int FROM runs r WHERE r.suite_id = s.id) AS run_count,
-       (SELECT row_to_json(x) FROM (SELECT id, status, score, created_at FROM runs r WHERE r.suite_id = s.id ORDER BY created_at DESC LIMIT 1) x) AS last_run
+       (SELECT row_to_json(x) FROM (SELECT id, status, score, created_at FROM runs r WHERE r.suite_id = s.id ORDER BY created_at DESC LIMIT 1) x) AS last_run,
+       (SELECT COALESCE(json_agg(y.score ORDER BY y.created_at), '[]'::json) FROM
+         (SELECT score, created_at FROM runs r WHERE r.suite_id = s.id AND r.status = 'done' AND r.score IS NOT NULL ORDER BY created_at DESC LIMIT 12) y) AS scores
      FROM suites s ORDER BY s.created_at DESC LIMIT 100`,
   );
   return Response.json({ suites });

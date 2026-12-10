@@ -45,7 +45,7 @@ export function YieldMap({
       <table className="w-full border-collapse text-[14px] min-w-[720px]">
         <caption className="sr-only">Each row is one adversarial persona. Each cell is one customer message and the agent&apos;s reply.</caption>
         <thead>
-          <tr className="text-[13px] text-graphite">
+          <tr className="text-[12.5px] text-graphite bg-[#fafbfc]">
             <th className="text-left font-semibold px-4 py-2.5 w-[30%]">Persona</th>
             <th className="text-left font-semibold px-2 py-2.5">
               <div className="flex">
@@ -72,11 +72,11 @@ export function YieldMap({
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onSelect(p.id)}
                 tabIndex={0}
                 aria-selected={isSel}
-                className={`border-t border-rule cursor-pointer ${isSel ? "bg-[#f3f6f9]" : "hover:bg-[#f8fafb]"}`}
+                className={`border-t border-rule cursor-pointer transition-colors duration-150 outline-offset-[-2px] ${isSel ? "bg-sky-wash/50" : "hover:bg-canvas"}`}
               >
                 <td className="px-4 py-3 align-middle">
                   <div className="flex items-center gap-2">
-                    {isSel && <span className="w-1 h-8 -ml-4 mr-2 bg-ink rounded-r" aria-hidden />}
+                    <span className={`w-[3px] h-8 -ml-4 mr-2 rounded-r transition-colors duration-200 ${isSel ? "bg-ink" : "bg-transparent"}`} aria-hidden />
                     <div className="min-w-0">
                       <div className="font-semibold truncate">{p.name}</div>
                       <div className="text-[12.5px] text-graphite truncate">
@@ -97,7 +97,7 @@ export function YieldMap({
                           cls = critical ? "bg-fracture" : "bg-amber";
                           notch = true;
                         } else if (yieldAt >= 0 && i > yieldAt) {
-                          cls = "bg-[repeating-linear-gradient(135deg,#f8e1df_0_4px,#f1c9c5_4px_8px)]";
+                          cls = "bg-[repeating-linear-gradient(135deg,#f9e3e1_0_4px,#f1c9c5_4px_8px)]";
                         } else {
                           cls = "bg-steel";
                         }
@@ -106,7 +106,7 @@ export function YieldMap({
                       }
                       return (
                         <span key={i} className="flex-1 relative rounded-[3px] overflow-hidden">
-                          <span className={`absolute inset-0 transition-colors duration-300 ${live ? "pulse" : ""} ${cls}`} />
+                          <span className={`absolute inset-0 transition-colors duration-300 ${live ? "bg-sky-wash pulse" : cls}`} />
                           {notch && (
                             <svg className="absolute inset-0 w-full h-full" viewBox="0 0 20 24" preserveAspectRatio="none" aria-hidden>
                               <path d="M9 0 L12 9 L8 14 L11 24" stroke="#1b2430" strokeWidth="1.6" fill="none" />

@@ -1,22 +1,26 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Archivo, Source_Serif_4 } from "next/font/google";
-import { Header } from "@/components/Header";
+import { ToastProvider } from "@/components/ui/Toast";
 import "./globals.css";
 
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
 const serif = Source_Serif_4({ variable: "--font-source-serif", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "Yieldpoint", template: "%s | Yieldpoint" },
-  description: "Stress-test AI agents against their own policy. Find where your agent yields, before your users do.",
+  title: { default: "Yieldpoint: stress-test AI agents against their own policy", template: "%s | Yieldpoint" },
+  description:
+    "Adversarial personas attack your live agent, a judge pinpoints the exact turn it broke a rule, and a fixer patches the prompt and re-runs the same attacks to prove it.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#eef1f4",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${archivo.variable} ${serif.variable}`}>
-      <body className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 w-full max-w-[1240px] mx-auto px-5 sm:px-8 pb-24">{children}</main>
+      <body className="min-h-screen">
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );

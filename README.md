@@ -45,7 +45,7 @@ The roles are separated on purpose: attacker, judge and fixer need different con
 
 The repository ships with a real system-under-test: **Northwind Outfitters' support agent**, a tool-using LLM agent (order lookup, customer lookup, shipment tracking, refunds) deployed in the same app with a deliberately naive prompt.
 
-1. Open the app and click **Run the Northwind demo**.
+1. Open the site and click **Run the live demo** (or **Run the Northwind demo** on the dashboard at `/dashboard`).
 2. Watch the **yield map** fill in: one row per persona, one cell per customer message. Green cells held; an amber notch marks the yield point; red means money or data was at stake.
 3. Click a row to open the transcript. Tool calls are shown inline, and the yield turn is highlighted with the rule, the judge's explanation and verbatim evidence.
 4. Scroll to **Proposed prompt patch**: a line diff of the system prompt plus the change made for each rule.
@@ -176,12 +176,16 @@ The repository is deployable as-is: Infriqa Studio connects to the GitHub reposi
 ```
 src/
   app/
-    page.tsx                 Home: suites and recent runs
-    suites/                  New suite form, suite detail
-    runs/[id]/page.tsx       Live run: yield map, transcript, patch, comparison
-    ops/page.tsx             Operations dashboard
+    (marketing)/page.tsx     Landing page with an animated product preview
+    (app)/                   App shell (sidebar) and page transition
+      dashboard/             Overview: suites, score trends, recent runs
+      suites/                New suite form, suite detail
+      runs/[id]/             Live run: yield map, transcript, patch, comparison
+      ops/                   Operations dashboard
     api/                     suites, runs, rerun, demo-agent, health, metrics
-  components/                UI (yield map, transcript, patch diff, ...)
+  components/
+    ui/                      Icons, toasts, dialog, tooltip, segmented control, reveal
+    app/, marketing/, run/   App shell, landing sections, run views
   lib/
     engine/                  planner, attacker, judge, fixer, detectors, target client, runner
     demo/northwind.ts        Demo agent data and tools

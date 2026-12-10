@@ -162,7 +162,7 @@ async function executeRun(runId: string, suite: SuiteRow) {
 
     await saveMeter(runId, meter);
     await setRun(runId, { status: "done", stage_detail: "", finished_at: new Date().toISOString() });
-    await recordEvent(runId, "info", "run.done", `Score ${score}/100 · ${findings.length} yield point(s)`, {
+    await recordEvent(runId, "info", "run.done", `Score ${score}/100, ${findings.length} yield point(s)`, {
       durationMs: Date.now() - t0,
       llmCalls: meter.calls,
     });

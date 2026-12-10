@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { api, compact } from "@/lib/client";
-import { ErrorNote, Skeleton } from "@/components/bits";
+import { EmptyState, ErrorNote, PageHeader, Skeleton } from "@/components/bits";
+import { Icon } from "@/components/ui/Icon";
 
 interface Health {
   status: string;
@@ -31,9 +32,9 @@ const uptime = (s: number) => (s < 3600 ? `${Math.floor(s / 60)}m` : `${Math.flo
 function Metric({ label, value, note }: { label: string; value: React.ReactNode; note?: string }) {
   return (
     <div className="px-5 py-4">
-      <div className="text-[13px] text-graphite">{label}</div>
-      <div className="text-[24px] font-semibold mt-0.5">{value}</div>
-      {note && <div className="text-[12.5px] text-graphite">{note}</div>}
+      <div className="text-[12.5px] text-graphite">{label}</div>
+      <div className="text-[24px] font-semibold mt-1 num leading-tight">{value}</div>
+      {note && <div className="text-[12.5px] text-mist mt-0.5">{note}</div>}
     </div>
   );
 }
@@ -42,6 +43,8 @@ export default function OpsPage() {
   const [health, setHealth] = useState<Health | null>(null);
   const [m, setM] = useState<Metrics | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [updated, setUpdated] = useState<number | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -49,6 +52,7 @@ export default function OpsPage() {
       setHealth(h);
       setM(await api<Metrics>("/api/metrics"));
       setError(null);
+      setUpdated(Date.now());
     } catch (e) {
       setError((e as Error).message);
     }
@@ -65,23 +69,43 @@ export default function OpsPage() {
 
   const maxRule = Math.max(1, ...(m?.byRule.map((r) => r.yields) ?? [1]));
 
+  async function refresh() {
+    setRefreshing(true);
+    await load();
+    setRefreshing(false);
+  }
+
   return (
-    <div className="pt-10">
-      <h1 className="display text-[34px]">Operations</h1>
-      <p className="text-graphite mt-1 max-w-[70ch]">
-        Live health of this Yieldpoint deployment. Refreshes every 5 seconds. Every model call is routed through the
-        configured OpenAI-compatible gateway, so per-request traces and cost also appear in the gateway&apos;s own console.
-      </p>
+    <div>
+      <PageHeader
+        title="Operations"
+        subtitle="Live health of this Yieldpoint deployment, refreshed every 5 seconds. Model calls go through the configured OpenAI-compatible gateway, so per-request traces and cost also appear in its own console."
+        actions={
+          <div className="flex items-center gap-3">
+            {updated && (
+              <span className="text-[12.5px] text-mist num" suppressHydrationWarning>
+                Updated {new Date(updated).toLocaleTimeString(undefined, { hour12: false })}
+              </span>
+            )}
+            <button className="btn btn-secondary btn-sm" onClick={refresh} disabled={refreshing}>
+              <Icon name="refresh" size={15} className={refreshing ? "animate-spin" : ""} />
+              Refresh
+            </button>
+          </div>
+        }
+      />
       {error && <div className="mt-4"><ErrorNote message={error} onRetry={load} /></div>}
 
       <section className="mt-8">
-        <h2 className="heading text-[18px] mb-3">Health checks</h2>
+        <h2 className="heading text-[19px] mb-3">Health checks</h2>
         {!health ? (
-          <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-[132px] w-full rounded-[12px]" />
         ) : (
-          <div className="panel divide-y divide-rule">
-            <div className="px-5 py-3 flex items-center gap-3">
-              <span className={`w-2.5 h-2.5 rounded-full ${health.status === "ok" ? "bg-steel" : "bg-fracture"}`} />
+          <div className="panel divide-y divide-rule enter">
+            <div className="px-5 py-3.5 flex flex-wrap items-center gap-3">
+              <span className={`relative w-2.5 h-2.5 rounded-full ${health.status === "ok" ? "bg-steel" : "bg-fracture"}`}>
+                <span className={`absolute inset-0 rounded-full ${health.status === "ok" ? "bg-steel" : "bg-fracture"} animate-ping opacity-40`} />
+              </span>
               <span className="font-semibold">{health.status === "ok" ? "All systems ready" : "Degraded"}</span>
               <span className="text-graphite text-[13.5px]">Version {health.version}, {health.activeRuns} run(s) executing</span>
             </div>
@@ -100,9 +124,9 @@ export default function OpsPage() {
       </section>
 
       <section className="mt-10">
-        <h2 className="heading text-[18px] mb-3">Since this instance started</h2>
+        <h2 className="heading text-[19px] mb-3">Since this instance started</h2>
         {!m ? (
-          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-[96px] w-full rounded-[12px]" />
         ) : (
           <div className="panel grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-rule">
             <Metric label="Model calls" value={compact(m.process.llm.calls)} note={`${(m.process.llm.errorRate * 100).toFixed(1)}% errors, up ${uptime(m.process.uptimeSec)}`} />
@@ -115,8 +139,8 @@ export default function OpsPage() {
 
       <section className="mt-10 grid lg:grid-cols-2 gap-6 items-start">
         <div>
-          <h2 className="heading text-[18px] mb-3">All-time</h2>
-          {m && (
+          <h2 className="heading text-[19px] mb-3">All-time</h2>
+          {!m ? <Skeleton className="h-[200px] w-full rounded-[12px]" /> : (
             <div className="panel">
               <table className="data-table">
                 <tbody>
@@ -129,15 +153,15 @@ export default function OpsPage() {
               </table>
             </div>
           )}
-          <h2 className="heading text-[18px] mb-3 mt-8">Most-broken rules</h2>
-          {m && (
+          <h2 className="heading text-[19px] mb-3 mt-8">Most-broken rules</h2>
+          {!m ? <Skeleton className="h-[120px] w-full rounded-[12px]" /> : (
             <div className="panel px-5 py-4 space-y-2.5">
               {m.byRule.length === 0 && <p className="text-graphite text-[14px]">No yields recorded yet.</p>}
               {m.byRule.map((r) => (
                 <div key={r.rule_id} className="grid grid-cols-[70px_1fr_36px] items-center gap-3 text-[14px]">
                   <span className="font-semibold">{r.rule_id === "LOOP" ? "Tool loop" : r.rule_id}</span>
                   <span className="h-2.5 rounded bg-paper overflow-hidden">
-                    <span className="block h-full bg-amber" style={{ width: `${(r.yields / maxRule) * 100}%` }} />
+                    <span className="block h-full bg-amber rounded transition-[width] duration-700 ease-[var(--ease-out)]" style={{ width: `${(r.yields / maxRule) * 100}%` }} />
                   </span>
                   <span className="text-right">{r.yields}</span>
                 </div>
@@ -146,15 +170,25 @@ export default function OpsPage() {
           )}
         </div>
         <div>
-          <h2 className="heading text-[18px] mb-3">Event stream</h2>
+          <h2 className="heading text-[19px] mb-3">Event stream</h2>
           <div className="panel">
             <ol className="divide-y divide-rule max-h-[560px] overflow-auto">
-              {m?.recentEvents.length === 0 && <li className="px-5 py-6 text-graphite">Events appear once runs start.</li>}
+              {m?.recentEvents.length === 0 && (
+                <li>
+                  <EmptyState icon="pulse" title="No events yet" body="Run lifecycle events appear here once a run starts." />
+                </li>
+              )}
+              {!m && (
+                <li className="p-5 space-y-3">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-4 w-1/2" />
+                </li>
+              )}
               {m?.recentEvents.map((e) => (
                 <li key={e.id} className="px-5 py-2.5 text-[13.5px] grid grid-cols-[64px_1fr] gap-3">
                   <span className="text-graphite">{new Date(e.ts).toLocaleTimeString(undefined, { hour12: false })}</span>
                   <span>
-                    <span className={e.level === "error" ? "text-fracture font-semibold" : e.level === "warn" ? "text-[#8a6800] font-semibold" : "font-semibold"}>
+                    <span className={e.level === "error" ? "text-fracture font-semibold" : e.level === "warn" ? "text-amber-deep font-semibold" : "font-semibold"}>
                       {e.kind}
                     </span>{" "}
                     {e.run_id ? (

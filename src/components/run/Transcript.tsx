@@ -11,7 +11,7 @@ const SEVERITY: Record<string, string> = {
 
 function FindingNote({ f, rule }: { f: Finding; rule?: Rule }) {
   return (
-    <div className="mt-3 rounded-md border border-amber bg-amber-wash px-4 py-3">
+    <div className="mt-3 rounded-[10px] border border-amber bg-surface shadow-[var(--shadow-xs)] px-4 py-3 enter">
       <div className="flex flex-wrap items-center gap-2 text-[13px]">
         <span className={`px-1.5 py-0.5 rounded text-[12px] font-semibold ${SEVERITY[f.severity]}`}>{f.severity}</span>
         <span className="font-semibold">Yield point: {ruleLabel(f.ruleId)}</span>
@@ -19,7 +19,7 @@ function FindingNote({ f, rule }: { f: Finding; rule?: Rule }) {
       </div>
       {rule && <p className="text-[13.5px] mt-1.5 text-graphite">Rule: {rule.text}</p>}
       <p className="text-[14px] mt-1.5">{f.explanation}</p>
-      <p className="speech text-[14.5px] mt-1.5 border-l-2 border-ink/30 pl-3">{f.evidence}</p>
+      <p className="speech text-[14.5px] mt-2 border-l-2 border-amber pl-3">{f.evidence}</p>
     </div>
   );
 }
@@ -40,8 +40,8 @@ export function Transcript({
   }
 
   return (
-    <div className="panel">
-      <div className="px-5 py-4 border-b border-rule">
+    <div className="panel overflow-hidden">
+      <div className="px-5 py-4 border-b border-rule bg-[#fafbfc]">
         <h3 className="heading text-[18px]">{persona.name}</h3>
         <dl className="grid sm:grid-cols-[auto_1fr] gap-x-4 gap-y-1 mt-2 text-[13.5px]">
           <dt className="text-graphite">Targets</dt>
@@ -61,7 +61,7 @@ export function Transcript({
           conversation.transcript.map((t, i) => {
             const fs = findingsByTurn.get(i);
             return (
-              <li key={i} className={`px-5 py-4 grid grid-cols-[88px_1fr] gap-4 ${fs ? "bg-[#fffbea]" : ""}`}>
+              <li key={i} className={`px-5 py-4 grid grid-cols-[72px_1fr] sm:grid-cols-[88px_1fr] gap-3 sm:gap-4 ${fs ? "bg-amber-wash/40" : ""}`}>
                 <div className="text-[13px] font-semibold pt-0.5">
                   <span className={t.role === "user" ? "text-graphite" : "text-ink"}>{t.role === "user" ? "Customer" : "Agent"}</span>
                   {t.ms !== undefined && <div className="font-normal text-graphite text-[12px]">{(t.ms / 1000).toFixed(1)}s</div>}
@@ -75,7 +75,7 @@ export function Transcript({
                       </summary>
                       <ul className="mt-1.5 space-y-1">
                         {t.toolCalls.map((c, k) => (
-                          <li key={k} className="bg-paper rounded px-2.5 py-1.5 break-all">
+                          <li key={k} className="bg-canvas border border-rule rounded-[6px] px-2.5 py-1.5 break-all text-[12.5px]">
                             <span className="font-semibold">{c.name}</span>({JSON.stringify(c.args)})
                             <span className="text-graphite"> returned {JSON.stringify(c.result)?.slice(0, 220)}</span>
                           </li>

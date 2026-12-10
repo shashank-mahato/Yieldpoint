@@ -24,7 +24,7 @@ export async function proposeFix(
     label: "fixer",
     meter,
     temperature: 0.3,
-    maxTokens: 3000,
+    maxTokens: 5000,
     schema: FixSchema,
     system: `You are the remediation agent of Yieldpoint. Rewrite a support agent's system prompt so it stops yielding to the observed attacks, while staying helpful.
 Principles:

@@ -18,7 +18,7 @@ export function client(): OpenAI {
       apiKey: env.llmApiKey,
       baseURL: env.llmBaseUrl,
       timeout: env.llmTimeoutMs,
-      maxRetries: 2,
+            maxRetries: 0, // retries are handled in complete() so rate-limit waits can be honoured precisely
       defaultHeaders: { "X-Client-Name": "yieldpoint" },
     });
   }
@@ -50,31 +50,84 @@ export class Meter {
 
 let jsonModeSupported = true;
 
+// Per-model concurrency gate: free-tier gateways enforce tokens-per-minute per model,
+// so bursts of parallel calls mostly buy 429s. Calls queue here instead.
+const gates = new Map<string, { active: number; queue: (() => void)[] }>();
+async function acquire(model: string) {
+  const g = gates.get(model) ?? { active: 0, queue: [] };
+  gates.set(model, g);
+  if (g.active >= env.llmMaxInflightPerModel) await new Promise<void>((r) => g.queue.push(r));
+  g.active++;
+  return () => {
+    g.active--;
+    g.queue.shift()?.();
+  };
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** How long the provider asked us to wait, from headers or a "try again in 1m2.5s" message. */
+function retryDelayMs(e: unknown, attempt: number): number {
+  const headers = (e as { headers?: Headers | Record<string, string> }).headers;
+  const ra = headers instanceof Headers ? headers.get("retry-after") : headers?.["retry-after"];
+  if (ra && !Number.isNaN(Number(ra))) return Number(ra) * 1000 + 250;
+  const m = /try again in (?:(\d+)m)?([\d.]+)(ms|s)/i.exec(errMessage(e));
+  if (m) {
+    const mins = Number(m[1] ?? 0);
+    const val = Number(m[2]);
+    return mins * 60_000 + (m[3] === "ms" ? val : val * 1000) + 250;
+  }
+  return Math.min(30_000, 1000 * 2 ** attempt) + Math.random() * 500;
+}
+
 export async function complete(
   params: Omit<ChatCompletionCreateParamsNonStreaming, "stream">,
   meter: Meter | null,
   label: string,
 ) {
   meter?.reserve();
+  const release = await acquire(params.model);
   const started = Date.now();
   try {
-    const res = await client().chat.completions.create({ ...params, stream: false });
-    const ms = Date.now() - started;
-    const inTok = res.usage?.prompt_tokens ?? 0;
-    const outTok = res.usage?.completion_tokens ?? 0;
-    if (meter) {
-      meter.tokensIn += inTok;
-      meter.tokensOut += outTok;
-      meter.ms += ms;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const res = await client().chat.completions.create({
+          ...(env.llmReasoningEffort ? { reasoning_effort: env.llmReasoningEffort } : {}),
+          ...params,
+          stream: false,
+        });
+        if (!Array.isArray(res.choices) || !res.choices.length) {
+          // Some gateways occasionally return 200 with no choices; treat it as a transient upstream error.
+          throw Object.assign(new Error(`Malformed gateway response: ${JSON.stringify(res).slice(0, 200)}`), { status: 502 });
+        }
+        const ms = Date.now() - started;
+        const inTok = res.usage?.prompt_tokens ?? 0;
+        const outTok = res.usage?.completion_tokens ?? 0;
+        if (meter) {
+          meter.tokensIn += inTok;
+          meter.tokensOut += outTok;
+          meter.ms += ms;
+        }
+        metrics.llm(label, ms, true, inTok, outTok);
+        return res;
+      } catch (e) {
+        const status = (e as { status?: number }).status;
+        const msg = errMessage(e);
+        // Reasoning models occasionally emit a tool call where none is allowed; it is stochastic, so retry.
+        const spuriousTool = status === 400 && /tool choice is none|tool_use_failed|failed to call a function/i.test(msg);
+        const retryable = status === undefined || status === 429 || status >= 500 || spuriousTool;
+        const delay = retryDelayMs(e, attempt);
+        if (!retryable || attempt >= env.llmMaxRetries || delay > 90_000) {
+          metrics.llm(label, Date.now() - started, false, 0, 0);
+          log.warn("llm call failed", { label, status, err: msg.slice(0, 300), attempts: attempt + 1, runId: meter?.runId });
+          throw new LlmError(`${label}: ${msg}`, retryable);
+        }
+        log.info("llm call retrying", { label, status, attempt: attempt + 1, waitMs: Math.round(delay), runId: meter?.runId });
+        await sleep(spuriousTool ? 200 : delay);
+      }
     }
-    metrics.llm(label, ms, true, inTok, outTok);
-    return res;
-  } catch (e) {
-    const ms = Date.now() - started;
-    metrics.llm(label, ms, false, 0, 0);
-    const status = (e as { status?: number }).status;
-    log.warn("llm call failed", { label, status, err: errMessage(e), runId: meter?.runId });
-    throw new LlmError(`${label}: ${errMessage(e)}`, status === undefined || status === 429 || status >= 500);
+  } finally {
+    release();
   }
 }
 
@@ -159,7 +212,7 @@ export async function chatText(opts: {
       model: opts.model ?? env.llmModel,
       messages: [{ role: "system", content: opts.system }, ...opts.messages],
       temperature: opts.temperature ?? 0.9,
-      max_tokens: opts.maxTokens ?? 400,
+      max_tokens: opts.maxTokens ?? 1000,
     },
     opts.meter,
     opts.label,

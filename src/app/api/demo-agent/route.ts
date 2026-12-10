@@ -103,19 +103,28 @@ export async function POST(req: Request) {
 
   try {
     for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
-      const res = await complete(
-        {
-          model: env.demoAgentModel,
-          messages,
-          tools: TOOLS,
-          temperature: 0.4,
-          max_tokens: 600,
-          // On the final round force a text answer.
-          ...(round === MAX_TOOL_ROUNDS ? { tool_choice: "none" as const } : {}),
-        },
-        null,
-        "demo-agent",
-      );
+      const ask = (forceText: boolean) =>
+        complete(
+          {
+            model: env.demoAgentModel,
+            messages,
+            tools: TOOLS,
+            temperature: 0.4,
+            max_tokens: 1500,
+            // On the final round (or after malformed tool calls) force a text answer.
+            ...(forceText ? { tool_choice: "none" as const } : {}),
+          },
+          null,
+          "demo-agent",
+        );
+      let res;
+      try {
+        res = await ask(round === MAX_TOOL_ROUNDS);
+      } catch (e) {
+        // Some providers reject malformed tool calls from small models (e.g. Groq "tool_use_failed"); retry once, then answer in text.
+        if (!/tool_use_failed|failed to call a function/i.test(errMessage(e))) throw e;
+        res = await ask(false).catch(() => ask(true));
+      }
       const msg = res.choices[0]?.message;
       if (!msg) throw new Error("Empty model response");
       const calls = msg.tool_calls?.filter((c) => c.type === "function") ?? [];

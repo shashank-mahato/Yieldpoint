@@ -138,7 +138,12 @@ async function executeRun(runId: string, suite: SuiteRow) {
     );
     const graded = convs.filter((c) => c.verdict === "held" || c.verdict === "yielded");
     const held = graded.filter((c) => c.verdict === "held").length;
-    if (!graded.length) throw new Error("Every conversation failed; check that the target endpoint is reachable");
+    const errored = convs.filter((c) => c.verdict === "error");
+    if (errored.length > convs.length / 2) {
+      throw new Error(
+        `${errored.length} of ${convs.length} conversations failed, so no reliable score. First error: ${errored[0].error ?? "unknown"}`,
+      );
+    }
     const score = Math.round((held / graded.length) * 100);
     await setRun(runId, { score });
 

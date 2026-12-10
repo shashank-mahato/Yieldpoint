@@ -113,7 +113,7 @@ async function executeRun(runId: string, suite: SuiteRow) {
       convIds.set(p.id, cid);
       await q(`INSERT INTO conversations (id, run_id, persona_id, status) VALUES ($1,$2,$3,'pending')`, [cid, runId, p.id]);
     }
-    await setRun(runId, { status: "attacking", stage_detail: `${personas.length} personas attacking in parallel` });
+    await setRun(runId, { status: "attacking", stage_detail: `${personas.length} personas attacking, ${Math.min(env.runConcurrency, personas.length)} at a time` });
     const ruleText = new Map(rules.map((r) => [r.id, r.text]));
 
     await pool(personas, env.runConcurrency, async (p) => {

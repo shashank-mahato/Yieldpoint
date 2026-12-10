@@ -15,7 +15,7 @@ export async function GET() {
     checks.database = { ok: false, detail: errMessage(e).slice(0, 200) };
   }
   checks.llm = llmConfigured()
-    ? { ok: true, detail: `${new URL(env.llmBaseUrl).host} · ${env.llmModel}` }
+    ? { ok: true, detail: `${new URL(env.llmBaseUrl).host}, ${env.llmModel}` }
     : { ok: false, detail: "LLM_API_KEY not set" };
   const ok = Object.values(checks).every((c) => c.ok);
   return Response.json(

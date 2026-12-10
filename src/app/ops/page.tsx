@@ -86,10 +86,10 @@ export default function OpsPage() {
               <span className="text-graphite text-[13.5px]">Version {health.version}, {health.activeRuns} run(s) executing</span>
             </div>
             {Object.entries(health.checks).map(([k, c]) => (
-              <div key={k} className="px-5 py-3 grid grid-cols-[140px_80px_1fr] gap-3 text-[14px]">
+              <div key={k} className="px-5 py-3 grid grid-cols-[1fr_auto] sm:grid-cols-[140px_80px_1fr] gap-x-3 gap-y-1 text-[14px]">
                 <span className="font-semibold">{k === "llm" ? "LLM gateway" : "Database"}</span>
                 <span className={c.ok ? "text-steel font-semibold" : "text-fracture font-semibold"}>{c.ok ? "Ready" : "Failing"}</span>
-                <span className="text-graphite break-all">
+                <span className="text-graphite break-all col-span-2 sm:col-span-1">
                   {c.detail}
                   {c.ms !== undefined && `, ${c.ms}ms`}
                 </span>

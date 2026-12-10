@@ -25,7 +25,7 @@ export function Header() {
               <Link
                 key={n.href}
                 href={n.href}
-                className={`px-3 py-1.5 rounded-md ${active ? "bg-paper text-ink font-semibold" : "text-graphite hover:text-ink"}`}
+                className={`px-3 py-1.5 rounded-md whitespace-nowrap ${active ? "bg-paper text-ink font-semibold" : "text-graphite hover:text-ink"}`}
               >
                 {n.label}
               </Link>

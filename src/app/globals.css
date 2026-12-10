@@ -140,18 +140,6 @@ body {
   cursor: pointer;
 }
 
-@keyframes fill-in {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-.cell-fill {
-  transform-origin: left center;
-  animation: fill-in 280ms ease-out;
-}
 @keyframes pulse-soft {
   0%,
   100% {
@@ -166,7 +154,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cell-fill,
   .pulse {
     animation: none;
   }

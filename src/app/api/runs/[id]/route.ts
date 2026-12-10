@@ -1,4 +1,5 @@
 import { fail, handler } from "@/lib/api";
+import { env } from "@/lib/env";
 import { q, q1 } from "@/lib/db";
 import type { ConversationRow, EventRow, PersonaRow, RunRow, SuiteRow } from "@/lib/types";
 
@@ -23,6 +24,8 @@ export const GET = handler("runs.get", async (_req: Request, ctx: RouteContext<"
       : Promise.resolve(null),
     q(`SELECT id, status, score, created_at FROM runs WHERE parent_run_id=$1 ORDER BY created_at DESC`, [id]),
   ]);
+  // Report the turn cap actually applied by this deployment, not just the suite's request.
+  if (suite) suite.max_turns = Math.min(suite.max_turns, env.maxTurns);
   return Response.json(
     { run, suite, personas, conversations, events, parent, children },
     { headers: { "cache-control": "no-store" } },

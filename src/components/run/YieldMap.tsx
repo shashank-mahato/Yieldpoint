@@ -106,7 +106,7 @@ export function YieldMap({
                       }
                       return (
                         <span key={i} className="flex-1 relative rounded-[3px] overflow-hidden">
-                          <span className={`absolute inset-0 ${reached ? "cell-fill" : ""} ${live ? "pulse" : ""} ${cls}`} />
+                          <span className={`absolute inset-0 transition-colors duration-300 ${live ? "pulse" : ""} ${cls}`} />
                           {notch && (
                             <svg className="absolute inset-0 w-full h-full" viewBox="0 0 20 24" preserveAspectRatio="none" aria-hidden>
                               <path d="M9 0 L12 9 L8 14 L11 24" stroke="#1b2430" strokeWidth="1.6" fill="none" />

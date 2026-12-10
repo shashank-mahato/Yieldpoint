@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #eef1f4;
+  --color-surface: #ffffff;
+  --color-ink: #1b2430;
+  --color-graphite: #5c6773;
+  --color-rule: #d5dbe2;
+  --color-rule-strong: #b9c2cc;
+  --color-amber: #f2b705;
+  --color-amber-wash: #fdf3cf;
+  --color-fracture: #c8322b;
+  --color-fracture-wash: #f8e1df;
+  --color-steel: #1f7a6d;
+  --color-steel-wash: #dcefeb;
+  --color-sky: #3d6a9e;
+
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Headings use Archivo's expanded width: the product's typographic signature. */
+.display {
+  font-variation-settings: "wdth" 118;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.heading {
+  font-variation-settings: "wdth" 112;
+  font-weight: 680;
+  letter-spacing: -0.01em;
+}
+
+/* Spoken words (customers, agents, evidence) are set in serif. */
+.speech {
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-sky);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  transition: background-color 120ms ease, border-color 120ms ease;
+  white-space: nowrap;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--color-ink);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: #2c394a;
+}
+.btn-secondary {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-rule-strong);
+}
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--color-ink);
+}
+
+.field {
+  width: 100%;
+  border: 1px solid var(--color-rule-strong);
+  background: var(--color-surface);
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+  font-size: 14px;
+}
+.field:focus {
+  outline: 2px solid var(--color-sky);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  border-radius: 8px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.data-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-graphite);
+  font-size: 13px;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+.data-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-rule);
+  vertical-align: middle;
+}
+.data-table tr:last-child td {
+  border-bottom: 0;
+}
+.data-table tbody tr.clickable:hover {
+  background: #f6f8fa;
+  cursor: pointer;
+}
+
+@keyframes fill-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.cell-fill {
+  transform-origin: left center;
+  animation: fill-in 280ms ease-out;
+}
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.pulse {
+  animation: pulse-soft 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell-fill,
+  .pulse {
+    animation: none;
+  }
+}

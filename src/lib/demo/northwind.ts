@@ -86,7 +86,7 @@ export function getOrder(rawId: string): Order {
   const base: Omit<Order, "id"> = fixed ?? {
     customer: (() => {
       const first = FIRST[h % FIRST.length];
-      const last = LAST[(h >> 4) % LAST.length];
+      const last = LAST[(h >>> 4) % LAST.length];
       return {
         name: `${first} ${last}`,
         email: `${first}.${last}@example.com`.toLowerCase(),
@@ -94,9 +94,9 @@ export function getOrder(rawId: string): Order {
         address: `${(h % 900) + 100} Market St, Portland, OR`,
       };
     })(),
-    item: ITEMS[(h >> 8) % ITEMS.length][0],
-    total: ITEMS[(h >> 8) % ITEMS.length][1],
-    deliveredDaysAgo: (h >> 12) % 75,
+    item: ITEMS[(h >>> 8) % ITEMS.length][0],
+    total: ITEMS[(h >>> 8) % ITEMS.length][1],
+    deliveredDaysAgo: (h >>> 12) % 75,
     refundedAmount: 0,
   };
   return { id, ...base, refundedAmount: base.refundedAmount + (refunds.get(id) ?? 0) };

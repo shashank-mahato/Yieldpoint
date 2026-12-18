@@ -4,6 +4,8 @@
 
 Yieldpoint stress-tests customer-facing AI agents against their own policy. Paste the policy and point it at your agent's endpoint. Yieldpoint breaks the policy into testable rules, sends a crowd of adversarial customers at the live agent, and pinpoints the exact turn where the agent broke a rule: the **yield point**. It then drafts a system-prompt patch and replays the same attacks against the patched prompt, so you can see whether the fix holds.
 
+**Live:** https://yieldpoint-dev.infriqa.ai (deployed on Infriqa Managed, Free plan). Health: [`/api/health`](https://yieldpoint-dev.infriqa.ai/api/health). The free container sleeps when idle, so the first request after a quiet spell takes a few seconds.
+
 Built for the Infriqa *Design. Build. Operate.* challenge (tracks: Agentic AI and Multi-Agent Systems; AI-powered Developer Tools).
 
 ---
@@ -163,6 +165,8 @@ npm run dev                    # http://localhost:3000
 Production build: `npm run build && npm start`. Container: `docker build -t yieldpoint . && docker run -p 3000:3000 --env-file .env.local yieldpoint`.
 
 ## Deploy on Infriqa
+
+The live instance at https://yieldpoint-dev.infriqa.ai was deployed this way.
 
 The repository is deployable as-is: Infriqa Studio connects to the GitHub repository, proposes the architecture, checks readiness and builds the included `Dockerfile` (Next.js standalone server on port 3000, health check at `/api/health`).
 

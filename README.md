@@ -171,6 +171,8 @@ The repository is deployable as-is: Infriqa Studio connects to the GitHub reposi
 3. Deploy, then open `/api/health` on the live URL and confirm `"status": "ok"`.
 4. Use **Operations** in the app and Infriqa's AI Operations for monitoring.
 
+The image fits Infriqa's Free plan (0.25 vCPU, 512 MB). Two details in the `Dockerfile` make that work: the PGlite data directory is initialised at build time, and Node runs with `--liftoff-only`, which stops V8 from re-compiling PGlite's WebAssembly with its optimising tier. Measured locally, that takes the server's peak memory from about 825 MB to about 290 MB.
+
 ## Project structure
 
 ```
@@ -198,6 +200,7 @@ Dockerfile                   Multi-stage, non-root, health-checked
 ## Known limitations
 
 - Runs execute inside the web process; horizontal scaling would move the engine to a queue-backed worker.
+- Without `DATABASE_URL`, data lives in the container's embedded database and resets when the platform replaces the container (for example after scaling to zero or a redeploy).
 - The demo agent's refund store is in memory and resets on restart (by design: it is a fixture).
 - LLM-as-judge verdicts can be wrong at the margins; evidence quotes and turn citations are shown so a human can check every finding.
 - On free-tier model gateways, runs are slower because requests are queued to stay under tokens-per-minute limits.

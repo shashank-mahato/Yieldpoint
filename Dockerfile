@@ -12,7 +12,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 # Initialise the embedded Postgres (PGlite) data directory at build time. initdb is
 # the most memory-hungry step, and a fresh container would otherwise run it on boot.
-RUN node --liftoff-only --input-type=module -e "import {PGlite} from '@electric-sql/pglite'; const db = await PGlite.create('/app/.data/pglite'); await db.close();"
+RUN mkdir -p /app/.data && node --liftoff-only --input-type=module -e "import {PGlite} from '@electric-sql/pglite'; const db = await PGlite.create('/app/.data/pglite'); await db.close();"
 
 FROM node:24-alpine AS runner
 WORKDIR /app

@@ -33,7 +33,8 @@ function useShellData(path: string) {
     }
     try {
       const h = await fetch("/api/health", { cache: "no-store" });
-      setHealth(h.ok ? "ok" : "degraded");
+      const body = h.ok ? ((await h.json()) as { status?: string }) : null;
+      setHealth(body?.status === "ok" ? "ok" : "degraded");
     } catch {
       setHealth("degraded");
     }

@@ -106,7 +106,7 @@ flowchart TB
 
 | Concern | How Yieldpoint handles it |
 |---|---|
-| Health | `GET /api/health` checks the database and LLM configuration; returns 503 when degraded. Used by the Docker `HEALTHCHECK`. |
+| Health | `GET /api/health` checks the database and LLM configuration; reports `"status": "ok"` or `"degraded"` with HTTP 200 so a missing secret never crash-loops the container; `?strict=1` returns 503 while degraded for readiness checks. Used by the Docker `HEALTHCHECK`. |
 | Metrics | `GET /api/metrics`: model calls, error rate, p50/p95 latency, tokens, target-agent latency, durable run totals, yields by rule, recent events. |
 | Logs | Structured JSON lines (`ts`, `level`, `service`, `msg`, `runId`, `reqId`), ready for any log pipeline. |
 | Cost control | Hard cap on LLM calls per run (`MAX_LLM_CALLS_PER_RUN`), persona and turn caps, per-IP run rate limit, max concurrent runs. |

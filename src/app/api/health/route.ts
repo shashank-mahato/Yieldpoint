@@ -3,8 +3,12 @@ import { env, llmConfigured } from "@/lib/env";
 import { errMessage } from "@/lib/log";
 import { activeRunCount } from "@/lib/engine/runner";
 
-// Liveness/readiness probe for the container platform. 200 = ready, 503 = degraded.
-export async function GET() {
+// Health probe. By default it answers 200 whenever the process is serving, with
+// status "ok" or "degraded" in the body: container platforms restart an app whose
+// liveness probe fails, and a missing secret should be reported, not crash-looped.
+// Pass ?strict=1 for a readiness check that returns 503 while degraded.
+export async function GET(req: Request) {
+  const strict = new URL(req.url).searchParams.get("strict") === "1";
   const checks: Record<string, { ok: boolean; detail?: string; ms?: number }> = {};
   const t = Date.now();
   try {
@@ -26,6 +30,6 @@ export async function GET() {
       checks,
       time: new Date().toISOString(),
     },
-    { status: ok ? 200 : 503, headers: { "cache-control": "no-store" } },
+    { status: ok || !strict ? 200 : 503, headers: { "cache-control": "no-store" } },
   );
 }
